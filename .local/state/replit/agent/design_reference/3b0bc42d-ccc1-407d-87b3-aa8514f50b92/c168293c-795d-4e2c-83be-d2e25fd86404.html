@@ -1,0 +1,789 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HeartConnect - Find Your Perfect Match</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/framer-motion@11.0.8/dist/framer-motion.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'playfair': ['Playfair Display', 'serif'],
+                        'inter': ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        'rose': {
+                            400: '#F48FB1',
+                            500: '#E91E63',
+                            600: '#C2185B',
+                        },
+                        'warm-orange': {
+                            400: '#FFB74D',
+                            500: '#FF9800',
+                        },
+                        'purple': {
+                            400: '#BA68C8',
+                            500: '#9C27B0',
+                        }
+                    },
+                    animation: {
+                        'float': 'float 6s ease-in-out infinite',
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'bounce-slow': 'bounce 3s infinite',
+                        'fade-in-up': 'fadeInUp 0.8s ease-out',
+                        'slide-in-right': 'slideInRight 0.6s ease-out',
+                        'scale-in': 'scaleIn 0.5s ease-out',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-20px)' },
+                        },
+                        fadeInUp: {
+                            '0%': { opacity: '0', transform: 'translateY(30px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        },
+                        slideInRight: {
+                            '0%': { opacity: '0', transform: 'translateX(30px)' },
+                            '100%': { opacity: '1', transform: 'translateX(0)' },
+                        },
+                        scaleIn: {
+                            '0%': { opacity: '0', transform: 'scale(0.9)' },
+                            '100%': { opacity: '1', transform: 'scale(1)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        .gradient-bg {
+            background: linear-gradient(135deg, #E91E63 0%, #FF9800 50%, #9C27B0 100%);
+        }
+
+        .hero-bg {
+            background: linear-gradient(135deg, rgba(233, 30, 99, 0.1) 0%, rgba(255, 152, 0, 0.1) 50%, rgba(156, 39, 176, 0.1) 100%);
+        }
+
+        .card-hover {
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .card-hover:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 20px 40px rgba(233, 30, 99, 0.15);
+        }
+
+        .profile-card {
+            transition: all 0.3s ease;
+            background: linear-gradient(145deg, #ffffff 0%, #fafafa 100%);
+        }
+
+        .profile-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+        }
+
+        .heart-pulse {
+            animation: heartPulse 2s ease-in-out infinite;
+        }
+
+        @keyframes heartPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .text-gradient {
+            background: linear-gradient(135deg, #E91E63, #FF9800);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .btn-gradient {
+            background: linear-gradient(135deg, #E91E63, #FF9800);
+            transition: all 0.3s ease;
+        }
+
+        .btn-gradient:hover {
+            background: linear-gradient(135deg, #C2185B, #F57C00);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(233, 30, 99, 0.4);
+        }
+
+        .floating-hearts {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            z-index: 0;
+        }
+
+        .floating-heart {
+            position: absolute;
+            font-size: 20px;
+            color: rgba(233, 30, 99, 0.3);
+            animation: floatHeart 8s linear infinite;
+        }
+
+        @keyframes floatHeart {
+            0% {
+                transform: translateY(100vh) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100px) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        .stagger-animation {
+            animation-delay: var(--delay);
+        }
+
+        .scroll-reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s ease-out;
+        }
+
+        .scroll-reveal.revealed {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+
+<body class="font-inter bg-gray-50 overflow-x-hidden">
+    <!-- Floating Hearts Background -->
+    <div class="floating-hearts fixed inset-0 pointer-events-none z-0">
+        <i class="floating-heart fas fa-heart" style="left: 10%; animation-delay: 0s;"></i>
+        <i class="floating-heart fas fa-heart" style="left: 20%; animation-delay: 2s;"></i>
+        <i class="floating-heart fas fa-heart" style="left: 30%; animation-delay: 4s;"></i>
+        <i class="floating-heart fas fa-heart" style="left: 40%; animation-delay: 6s;"></i>
+        <i class="floating-heart fas fa-heart" style="left: 50%; animation-delay: 1s;"></i>
+        <i class="floating-heart fas fa-heart" style="left: 60%; animation-delay: 3s;"></i>
+        <i class="floating-heart fas fa-heart" style="left: 70%; animation-delay: 5s;"></i>
+        <i class="floating-heart fas fa-heart" style="left: 80%; animation-delay: 7s;"></i>
+        <i class="floating-heart fas fa-heart" style="left: 90%; animation-delay: 1.5s;"></i>
+    </div>
+
+    <!-- @COMPONENT: Navigation -->
+    <nav class="fixed top-0 w-full bg-white/90 backdrop-blur-md shadow-sm z-50 transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center animate-fade-in-up">
+                    <i class="fas fa-heart text-rose-500 text-2xl heart-pulse mr-2"></i>
+                    <span class="text-2xl font-playfair font-bold text-gradient">HeartConnect</span>
+                </div>
+
+                <div class="hidden md:flex items-center space-x-8 animate-slide-in-right">
+                    <a href="#" class="text-gray-700 hover:text-rose-500 transition-colors duration-300 font-medium">Home</a>
+                    <a href="#" class="text-gray-700 hover:text-rose-500 transition-colors duration-300 font-medium">Browse</a>
+                    <a href="#" class="text-gray-700 hover:text-rose-500 transition-colors duration-300 font-medium">Success Stories</a>
+                    <a href="#" class="text-gray-700 hover:text-rose-500 transition-colors duration-300 font-medium">About</a>
+                    <button class="bg-white text-rose-500 border border-rose-500 px-6 py-2 rounded-full hover:bg-rose-500 hover:text-white transition-all duration-300 transform hover:scale-105">Login</button>
+                    <button class="btn-gradient text-white px-6 py-2 rounded-full font-medium">Sign Up</button>
+                </div>
+
+                <div class="md:hidden">
+                    <button class="text-gray-700 hover:text-rose-500 transition-colors">
+                        <i class="fas fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+    <!-- @END_COMPONENT: Navigation -->
+
+    <!-- @COMPONENT: Hero Section -->
+    <section class="hero-bg min-h-screen flex items-center justify-center relative overflow-hidden pt-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
+            <div class="grid lg:grid-cols-2 gap-12 items-center">
+                <div class="text-center lg:text-left space-y-8 animate-fade-in-up">
+                    <h1 class="text-5xl lg:text-7xl font-playfair font-bold text-gray-800 leading-tight">
+                        Find Your
+                        <span class="text-gradient block">Perfect Match</span>
+                    </h1>
+                    <p class="text-xl text-gray-600 leading-relaxed max-w-lg">
+                        Join millions of happy couples who found their soulmate through our advanced matching system. Your love story starts here.
+                    </p>
+
+                    <div class="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
+                        <button class="btn-gradient text-white px-8 py-4 rounded-full text-lg font-semibold shadow-lg transform hover:scale-105 transition-all duration-300">
+                            Start Your Journey
+                            <i class="fas fa-arrow-right ml-2"></i>
+                        </button>
+                        <button class="bg-white text-gray-700 px-8 py-4 rounded-full text-lg font-semibold border-2 border-gray-200 hover:border-rose-500 hover:text-rose-500 transition-all duration-300 transform hover:scale-105">
+                            Browse Profiles
+                        </button>
+                    </div>
+
+                    <div class="flex items-center justify-center lg:justify-start space-x-8 pt-8">
+                        <div class="text-center">
+                            <div class="text-3xl font-bold text-rose-500" data-counter="50000">0</div>
+                            <div class="text-gray-600">Happy Couples</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-3xl font-bold text-warm-orange-500" data-counter="1000000">0</div>
+                            <div class="text-gray-600">Active Users</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-3xl font-bold text-purple-500" data-counter="95">0</div>
+                            <div class="text-gray-600">Success Rate %</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="relative animate-slide-in-right">
+                    <!-- A romantic couple holding hands during sunset with warm lighting -->
+                    <img src="https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=600"
+                         alt="Happy couple in romantic setting"
+                         class="rounded-3xl shadow-2xl w-full h-auto animate-float">
+
+                    <!-- Floating notification cards -->
+                    <div class="absolute -top-4 -left-4 bg-white rounded-2xl p-4 shadow-lg animate-bounce-slow">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-12 h-12 bg-gradient-to-r from-rose-400 to-warm-orange-400 rounded-full"></div>
+                            <div>
+                                <div class="font-semibold text-gray-800">New Match!</div>
+                                <div class="text-sm text-gray-600">Sarah liked your profile</div>
+                            </div>
+                            <i class="fas fa-heart text-rose-500 heart-pulse"></i>
+                        </div>
+                    </div>
+
+                    <div class="absolute -bottom-4 -right-4 bg-white rounded-2xl p-4 shadow-lg animate-pulse-slow">
+                        <div class="flex items-center space-x-3">
+                            <i class="fas fa-star text-yellow-500 text-xl"></i>
+                            <div>
+                                <div class="font-semibold text-gray-800">Premium Match</div>
+                                <div class="text-sm text-gray-600">99% compatibility</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- @END_COMPONENT: Hero Section -->
+
+    <!-- @COMPONENT: Featured Profiles Section -->
+    <section class="py-20 bg-white relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16 scroll-reveal">
+                <h2 class="text-4xl lg:text-5xl font-playfair font-bold text-gray-800 mb-6">
+                    Meet Your <span class="text-gradient">Perfect Match</span>
+                </h2>
+                <p class="text-xl text-gray-600 max-w-3xl mx-auto">
+                    Discover amazing profiles of singles looking for meaningful relationships
+                </p>
+            </div>
+
+            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+                <!-- Profile Card 1 -->
+                <div class="profile-card rounded-3xl p-6 shadow-lg card-hover scroll-reveal" style="--delay: 0.1s;">
+                    <!-- Professional headshot of an Indian woman with a warm smile -->
+                    <img src="https://pixabay.com/get/gf0bea16251123da7bed33b5b531b5186d297773f34456b4835f02150ecfd47e2dade860ba7c843a45c319e233b3186171c1610f5b49369ae18c28a1dc002e812_1280.jpg"
+                         alt="Profile photo"
+                         class="w-full h-64 object-cover rounded-2xl mb-4">
+                    <div class="text-center">
+                        <h3 class="text-xl font-semibold text-gray-800 mb-1" data-mock="true">Priya, 28</h3>
+                        <p class="text-gray-600 mb-3" data-mock="true">Software Engineer, Mumbai</p>
+                        <div class="flex justify-center space-x-2 mb-4">
+                            <span class="bg-rose-100 text-rose-600 px-3 py-1 rounded-full text-sm" data-mock="true">Yoga</span>
+                            <span class="bg-warm-orange-100 text-warm-orange-600 px-3 py-1 rounded-full text-sm" data-mock="true">Travel</span>
+                        </div>
+                        <button class="btn-gradient text-white px-6 py-2 rounded-full w-full transform hover:scale-105 transition-all duration-300">
+                            <i class="fas fa-heart mr-2"></i>Connect
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Profile Card 2 -->
+                <div class="profile-card rounded-3xl p-6 shadow-lg card-hover scroll-reveal" style="--delay: 0.2s;">
+                    <!-- Professional headshot of an Indian man with a confident smile -->
+                    <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=400"
+                         alt="Profile photo"
+                         class="w-full h-64 object-cover rounded-2xl mb-4">
+                    <div class="text-center">
+                        <h3 class="text-xl font-semibold text-gray-800 mb-1" data-mock="true">Arjun, 32</h3>
+                        <p class="text-gray-600 mb-3" data-mock="true">Doctor, Delhi</p>
+                        <div class="flex justify-center space-x-2 mb-4">
+                            <span class="bg-purple-100 text-purple-600 px-3 py-1 rounded-full text-sm" data-mock="true">Music</span>
+                            <span class="bg-rose-100 text-rose-600 px-3 py-1 rounded-full text-sm" data-mock="true">Reading</span>
+                        </div>
+                        <button class="btn-gradient text-white px-6 py-2 rounded-full w-full transform hover:scale-105 transition-all duration-300">
+                            <i class="fas fa-heart mr-2"></i>Connect
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Profile Card 3 -->
+                <div class="profile-card rounded-3xl p-6 shadow-lg card-hover scroll-reveal" style="--delay: 0.3s;">
+                    <!-- Professional headshot of an Indian woman with an elegant appearance -->
+                    <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=400"
+                         alt="Profile photo"
+                         class="w-full h-64 object-cover rounded-2xl mb-4">
+                    <div class="text-center">
+                        <h3 class="text-xl font-semibold text-gray-800 mb-1" data-mock="true">Kavya, 26</h3>
+                        <p class="text-gray-600 mb-3" data-mock="true">Teacher, Bangalore</p>
+                        <div class="flex justify-center space-x-2 mb-4">
+                            <span class="bg-warm-orange-100 text-warm-orange-600 px-3 py-1 rounded-full text-sm" data-mock="true">Art</span>
+                            <span class="bg-purple-100 text-purple-600 px-3 py-1 rounded-full text-sm" data-mock="true">Dance</span>
+                        </div>
+                        <button class="btn-gradient text-white px-6 py-2 rounded-full w-full transform hover:scale-105 transition-all duration-300">
+                            <i class="fas fa-heart mr-2"></i>Connect
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Profile Card 4 -->
+                <div class="profile-card rounded-3xl p-6 shadow-lg card-hover scroll-reveal" style="--delay: 0.4s;">
+                    <!-- Professional headshot of an Indian man with a friendly demeanor -->
+                    <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=400"
+                         alt="Profile photo"
+                         class="w-full h-64 object-cover rounded-2xl mb-4">
+                    <div class="text-center">
+                        <h3 class="text-xl font-semibold text-gray-800 mb-1" data-mock="true">Rahul, 30</h3>
+                        <p class="text-gray-600 mb-3" data-mock="true">Business Analyst, Pune</p>
+                        <div class="flex justify-center space-x-2 mb-4">
+                            <span class="bg-rose-100 text-rose-600 px-3 py-1 rounded-full text-sm" data-mock="true">Sports</span>
+                            <span class="bg-warm-orange-100 text-warm-orange-600 px-3 py-1 rounded-full text-sm" data-mock="true">Cooking</span>
+                        </div>
+                        <button class="btn-gradient text-white px-6 py-2 rounded-full w-full transform hover:scale-105 transition-all duration-300">
+                            <i class="fas fa-heart mr-2"></i>Connect
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-center mt-12 scroll-reveal">
+                <button class="bg-white text-rose-500 border-2 border-rose-500 px-8 py-3 rounded-full text-lg font-semibold hover:bg-rose-500 hover:text-white transition-all duration-300 transform hover:scale-105">
+                    View More Profiles
+                    <i class="fas fa-arrow-right ml-2"></i>
+                </button>
+            </div>
+        </div>
+    </section>
+    <!-- @END_COMPONENT: Featured Profiles Section -->
+
+    <!-- @COMPONENT: Features Section -->
+    <section class="py-20 bg-gradient-to-br from-rose-50 to-purple-50 relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16 scroll-reveal">
+                <h2 class="text-4xl lg:text-5xl font-playfair font-bold text-gray-800 mb-6">
+                    Why Choose <span class="text-gradient">HeartConnect</span>
+                </h2>
+                <p class="text-xl text-gray-600 max-w-3xl mx-auto">
+                    Our advanced features help you find meaningful connections with compatible partners
+                </p>
+            </div>
+
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Feature 1 -->
+                <div class="bg-white rounded-3xl p-8 shadow-lg card-hover text-center scroll-reveal" style="--delay: 0.1s;">
+                    <div class="w-16 h-16 bg-gradient-to-r from-rose-400 to-rose-600 rounded-full flex items-center justify-center mx-auto mb-6 animate-pulse-slow">
+                        <i class="fas fa-heart text-white text-2xl"></i>
+                    </div>
+                    <h3 class="text-2xl font-semibold text-gray-800 mb-4">Smart Matching</h3>
+                    <p class="text-gray-600 leading-relaxed">
+                        Our AI-powered algorithm analyzes compatibility based on values, interests, and life goals to find your perfect match.
+                    </p>
+                </div>
+
+                <!-- Feature 2 -->
+                <div class="bg-white rounded-3xl p-8 shadow-lg card-hover text-center scroll-reveal" style="--delay: 0.2s;">
+                    <div class="w-16 h-16 bg-gradient-to-r from-warm-orange-400 to-warm-orange-600 rounded-full flex items-center justify-center mx-auto mb-6 animate-pulse-slow">
+                        <i class="fas fa-shield-alt text-white text-2xl"></i>
+                    </div>
+                    <h3 class="text-2xl font-semibold text-gray-800 mb-4">Verified Profiles</h3>
+                    <p class="text-gray-600 leading-relaxed">
+                        All profiles go through our comprehensive verification process to ensure authenticity and safety for all members.
+                    </p>
+                </div>
+
+                <!-- Feature 3 -->
+                <div class="bg-white rounded-3xl p-8 shadow-lg card-hover text-center scroll-reveal" style="--delay: 0.3s;">
+                    <div class="w-16 h-16 bg-gradient-to-r from-purple-400 to-purple-600 rounded-full flex items-center justify-center mx-auto mb-6 animate-pulse-slow">
+                        <i class="fas fa-comments text-white text-2xl"></i>
+                    </div>
+                    <h3 class="text-2xl font-semibold text-gray-800 mb-4">Secure Messaging</h3>
+                    <p class="text-gray-600 leading-relaxed">
+                        Connect with your matches through our secure messaging system with privacy controls and blocking features.
+                    </p>
+                </div>
+
+                <!-- Feature 4 -->
+                <div class="bg-white rounded-3xl p-8 shadow-lg card-hover text-center scroll-reveal" style="--delay: 0.4s;">
+                    <div class="w-16 h-16 bg-gradient-to-r from-rose-400 to-warm-orange-400 rounded-full flex items-center justify-center mx-auto mb-6 animate-pulse-slow">
+                        <i class="fas fa-search text-white text-2xl"></i>
+                    </div>
+                    <h3 class="text-2xl font-semibold text-gray-800 mb-4">Advanced Filters</h3>
+                    <p class="text-gray-600 leading-relaxed">
+                        Filter profiles by age, location, education, profession, interests, and more to find exactly what you're looking for.
+                    </p>
+                </div>
+
+                <!-- Feature 5 -->
+                <div class="bg-white rounded-3xl p-8 shadow-lg card-hover text-center scroll-reveal" style="--delay: 0.5s;">
+                    <div class="w-16 h-16 bg-gradient-to-r from-purple-400 to-rose-400 rounded-full flex items-center justify-center mx-auto mb-6 animate-pulse-slow">
+                        <i class="fas fa-mobile-alt text-white text-2xl"></i>
+                    </div>
+                    <h3 class="text-2xl font-semibold text-gray-800 mb-4">Mobile App</h3>
+                    <p class="text-gray-600 leading-relaxed">
+                        Stay connected on the go with our intuitive mobile app available for both iOS and Android devices.
+                    </p>
+                </div>
+
+                <!-- Feature 6 -->
+                <div class="bg-white rounded-3xl p-8 shadow-lg card-hover text-center scroll-reveal" style="--delay: 0.6s;">
+                    <div class="w-16 h-16 bg-gradient-to-r from-warm-orange-400 to-purple-400 rounded-full flex items-center justify-center mx-auto mb-6 animate-pulse-slow">
+                        <i class="fas fa-headset text-white text-2xl"></i>
+                    </div>
+                    <h3 class="text-2xl font-semibold text-gray-800 mb-4">24/7 Support</h3>
+                    <p class="text-gray-600 leading-relaxed">
+                        Our dedicated support team is available round the clock to help you with any questions or concerns.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- @END_COMPONENT: Features Section -->
+
+    <!-- @COMPONENT: Success Stories Section -->
+    <section class="py-20 bg-white relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16 scroll-reveal">
+                <h2 class="text-4xl lg:text-5xl font-playfair font-bold text-gray-800 mb-6">
+                    Love Stories That <span class="text-gradient">Inspire</span>
+                </h2>
+                <p class="text-xl text-gray-600 max-w-3xl mx-auto">
+                    Real couples sharing their journey from first match to happily ever after
+                </p>
+            </div>
+
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Success Story 1 -->
+                <div class="bg-gradient-to-br from-rose-50 to-warm-orange-50 rounded-3xl p-8 shadow-lg card-hover scroll-reveal" style="--delay: 0.1s;">
+                    <div class="flex items-center space-x-4 mb-6">
+                        <!-- Happy Indian couple at their wedding ceremony -->
+                        <img src="https://images.unsplash.com/photo-1606800052052-a08af7148866?ixlib=rb-4.0.3&auto=format&fit=crop&w=150&h=150"
+                             alt="Success story couple"
+                             class="w-16 h-16 rounded-full object-cover">
+                        <div>
+                            <h4 class="font-semibold text-gray-800" data-mock="true">Amit & Neha</h4>
+                            <p class="text-gray-600 text-sm" data-mock="true">Married in 2023</p>
+                        </div>
+                        <div class="flex text-yellow-500 ml-auto">
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                        </div>
+                    </div>
+                    <p class="text-gray-700 leading-relaxed mb-4" data-mock="true">
+                        "We found each other through HeartConnect after trying several other platforms. The compatibility matching was spot on! We're now happily married and expecting our first child."
+                    </p>
+                    <div class="flex justify-center">
+                        <i class="fas fa-heart text-rose-500 text-2xl heart-pulse"></i>
+                    </div>
+                </div>
+
+                <!-- Success Story 2 -->
+                <div class="bg-gradient-to-br from-purple-50 to-rose-50 rounded-3xl p-8 shadow-lg card-hover scroll-reveal" style="--delay: 0.2s;">
+                    <div class="flex items-center space-x-4 mb-6">
+                        <!-- Happy Indian couple in traditional attire -->
+                        <img src="https://images.unsplash.com/photo-1519741497674-611481863552?ixlib=rb-4.0.3&auto=format&fit=crop&w=150&h=150"
+                             alt="Success story couple"
+                             class="w-16 h-16 rounded-full object-cover">
+                        <div>
+                            <h4 class="font-semibold text-gray-800" data-mock="true">Ravi & Deepika</h4>
+                            <p class="text-gray-600 text-sm" data-mock="true">Engaged in 2024</p>
+                        </div>
+                        <div class="flex text-yellow-500 ml-auto">
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                        </div>
+                    </div>
+                    <p class="text-gray-700 leading-relaxed mb-4" data-mock="true">
+                        "The advanced filters helped us find exactly what we were looking for. We connected instantly and got engaged within a year. Thank you HeartConnect for bringing us together!"
+                    </p>
+                    <div class="flex justify-center">
+                        <i class="fas fa-heart text-rose-500 text-2xl heart-pulse"></i>
+                    </div>
+                </div>
+
+                <!-- Success Story 3 -->
+                <div class="bg-gradient-to-br from-warm-orange-50 to-purple-50 rounded-3xl p-8 shadow-lg card-hover scroll-reveal" style="--delay: 0.3s;">
+                    <div class="flex items-center space-x-4 mb-6">
+                        <!-- Happy couple celebrating together -->
+                        <img src="https://images.unsplash.com/photo-1583394838336-acd977736f90?ixlib=rb-4.0.3&auto=format&fit=crop&w=150&h=150"
+                             alt="Success story couple"
+                             class="w-16 h-16 rounded-full object-cover">
+                        <div>
+                            <h4 class="font-semibold text-gray-800" data-mock="true">Kiran & Anjali</h4>
+                            <p class="text-gray-600 text-sm" data-mock="true">Together since 2022</p>
+                        </div>
+                        <div class="flex text-yellow-500 ml-auto">
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                        </div>
+                    </div>
+                    <p class="text-gray-700 leading-relaxed mb-4" data-mock="true">
+                        "We were both skeptical about online matrimony, but HeartConnect changed our minds. The verification process gave us confidence, and we found our perfect match!"
+                    </p>
+                    <div class="flex justify-center">
+                        <i class="fas fa-heart text-rose-500 text-2xl heart-pulse"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-center mt-12 scroll-reveal">
+                <button class="btn-gradient text-white px-8 py-3 rounded-full text-lg font-semibold transform hover:scale-105 transition-all duration-300">
+                    Read More Success Stories
+                    <i class="fas fa-arrow-right ml-2"></i>
+                </button>
+            </div>
+        </div>
+    </section>
+    <!-- @END_COMPONENT: Success Stories Section -->
+
+    <!-- @COMPONENT: Registration CTA Section -->
+    <section class="py-20 gradient-bg relative overflow-hidden">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <div class="bg-white/10 backdrop-blur-md rounded-3xl p-12 shadow-2xl scroll-reveal">
+                <h2 class="text-4xl lg:text-5xl font-playfair font-bold text-white mb-6">
+                    Ready to Find Your <span class="text-yellow-300">Soulmate?</span>
+                </h2>
+                <p class="text-xl text-white/90 mb-8 max-w-2xl mx-auto">
+                    Join over 1 million users who have found love through our platform. Your perfect match is just a click away.
+                </p>
+
+                <div class="bg-white rounded-2xl p-8 max-w-md mx-auto">
+                    <!-- @COMPONENT: Registration Form -->
+                    <form class="space-y-6" data-implementation="Handle form validation and submission">
+                        <div>
+                            <input type="text" placeholder="Full Name" data-bind="formData.fullName"
+                                   class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:border-rose-500 transition-colors duration-300">
+                        </div>
+                        <div>
+                            <input type="email" placeholder="Email Address" data-bind="formData.email"
+                                   class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:border-rose-500 transition-colors duration-300">
+                        </div>
+                        <div>
+                            <input type="tel" placeholder="Phone Number" data-bind="formData.phone"
+                                   class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:border-rose-500 transition-colors duration-300">
+                        </div>
+                        <div>
+                            <select data-bind="formData.gender" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:border-rose-500 transition-colors duration-300">
+                                <option>Select Gender</option>
+                                <option>Male</option>
+                                <option>Female</option>
+                                <option>Other</option>
+                            </select>
+                        </div>
+                        <button type="submit" data-event="click:handleRegistration"
+                                class="btn-gradient text-white px-8 py-3 rounded-xl w-full text-lg font-semibold transform hover:scale-105 transition-all duration-300">
+                            Create Free Account
+                            <i class="fas fa-arrow-right ml-2"></i>
+                        </button>
+                    </form>
+                    <!-- @END_COMPONENT: Registration Form -->
+
+                    <p class="text-gray-600 text-sm mt-4">
+                        By signing up, you agree to our
+                        <a href="#" class="text-rose-500 hover:underline">Terms & Conditions</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- @END_COMPONENT: Registration CTA Section -->
+
+    <!-- @COMPONENT: Footer -->
+    <footer class="bg-gray-900 text-white py-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+                <div class="space-y-4">
+                    <div class="flex items-center">
+                        <i class="fas fa-heart text-rose-500 text-2xl heart-pulse mr-2"></i>
+                        <span class="text-2xl font-playfair font-bold text-gradient">HeartConnect</span>
+                    </div>
+                    <p class="text-gray-400 leading-relaxed">
+                        Connecting hearts and building lasting relationships through our advanced matrimonial platform.
+                    </p>
+                    <div class="flex space-x-4">
+                        <a href="#" class="w-10 h-10 bg-rose-500 rounded-full flex items-center justify-center hover:bg-rose-600 transition-colors duration-300">
+                            <i class="fab fa-facebook-f"></i>
+                        </a>
+                        <a href="#" class="w-10 h-10 bg-rose-500 rounded-full flex items-center justify-center hover:bg-rose-600 transition-colors duration-300">
+                            <i class="fab fa-twitter"></i>
+                        </a>
+                        <a href="#" class="w-10 h-10 bg-rose-500 rounded-full flex items-center justify-center hover:bg-rose-600 transition-colors duration-300">
+                            <i class="fab fa-instagram"></i>
+                        </a>
+                        <a href="#" class="w-10 h-10 bg-rose-500 rounded-full flex items-center justify-center hover:bg-rose-600 transition-colors duration-300">
+                            <i class="fab fa-linkedin-in"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <div>
+                    <h4 class="text-lg font-semibold mb-4">Quick Links</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li><a href="#" class="hover:text-rose-500 transition-colors duration-300">Browse Profiles</a></li>
+                        <li><a href="#" class="hover:text-rose-500 transition-colors duration-300">Premium Plans</a></li>
+                        <li><a href="#" class="hover:text-rose-500 transition-colors duration-300">Success Stories</a></li>
+                        <li><a href="#" class="hover:text-rose-500 transition-colors duration-300">Help Center</a></li>
+                        <li><a href="#" class="hover:text-rose-500 transition-colors duration-300">Mobile App</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="text-lg font-semibold mb-4">Support</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li><a href="#" class="hover:text-rose-500 transition-colors duration-300">Contact Us</a></li>
+                        <li><a href="#" class="hover:text-rose-500 transition-colors duration-300">FAQ</a></li>
+                        <li><a href="#" class="hover:text-rose-500 transition-colors duration-300">Privacy Policy</a></li>
+                        <li><a href="#" class="hover:text-rose-500 transition-colors duration-300">Terms & Conditions</a></li>
+                        <li><a href="#" class="hover:text-rose-500 transition-colors duration-300">Safety Tips</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="text-lg font-semibold mb-4">Contact Info</h4>
+                    <div class="space-y-3 text-gray-400">
+                        <div class="flex items-center">
+                            <i class="fas fa-phone text-rose-500 mr-3"></i>
+                            <span data-mock="true">+91 98765 43210</span>
+                        </div>
+                        <div class="flex items-center">
+                            <i class="fas fa-envelope text-rose-500 mr-3"></i>
+                            <span data-mock="true">support@heartconnect.com</span>
+                        </div>
+                        <div class="flex items-center">
+                            <i class="fas fa-map-marker-alt text-rose-500 mr-3"></i>
+                            <span data-mock="true">Mumbai, Maharashtra, India</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="border-t border-gray-800 mt-12 pt-8 text-center text-gray-400">
+                <p>&copy; 2025 HeartConnect. All rights reserved. Made with <i class="fas fa-heart text-rose-500 heart-pulse mx-1"></i> for finding love.</p>
+            </div>
+        </div>
+    </footer>
+    <!-- @END_COMPONENT: Footer -->
+
+    <script>
+        (function() {
+            // Scroll reveal animation
+            const observerOptions = {
+                threshold: 0.1,
+                rootMargin: '0px 0px -50px 0px'
+            };
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('revealed');
+                    }
+                });
+            }, observerOptions);
+
+            document.querySelectorAll('.scroll-reveal').forEach(el => {
+                observer.observe(el);
+            });
+
+            // Counter animation
+            function animateCounter(element, target) {
+                let current = 0;
+                const increment = target / 100;
+                const timer = setInterval(() => {
+                    current += increment;
+                    if (current >= target) {
+                        current = target;
+                        clearInterval(timer);
+                    }
+                    element.textContent = Math.floor(current).toLocaleString();
+                }, 20);
+            }
+
+            // Trigger counter animations when visible
+            const counterObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        const counter = entry.target;
+                        const target = parseInt(counter.dataset.counter);
+                        animateCounter(counter, target);
+                        counterObserver.unobserve(counter);
+                    }
+                });
+            });
+
+            document.querySelectorAll('[data-counter]').forEach(counter => {
+                counterObserver.observe(counter);
+            });
+
+            // Smooth scrolling for anchor links
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    const target = document.querySelector(this.getAttribute('href'));
+                    if (target) {
+                        target.scrollIntoView({
+                            behavior: 'smooth',
+                            block: 'start'
+                        });
+                    }
+                });
+            });
+
+            // Add stagger animation delays
+            document.querySelectorAll('.scroll-reveal').forEach((el, index) => {
+                if (el.style.getPropertyValue('--delay')) {
+                    el.style.animationDelay = el.style.getPropertyValue('--delay');
+                }
+            });
+
+            // Form validation placeholder
+            document.querySelector('form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                // TODO: Implement form validation and submission logic
+                alert('Form submission would be handled here with proper validation');
+            });
+
+            // Navigation scroll effect
+            window.addEventListener('scroll', () => {
+                const nav = document.querySelector('nav');
+                if (window.scrollY > 50) {
+                    nav.classList.add('shadow-lg');
+                } else {
+                    nav.classList.remove('shadow-lg');
+                }
+            });
+        })();
+    </script>
+</body>
+</html>

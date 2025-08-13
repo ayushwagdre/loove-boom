@@ -1,0 +1,118 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"type": "shell",
+			"label": "Start Dev Server",
+			"command": "npm run dev",
+			"group": "build",
+			"isBackground": true,
+			"problemMatcher": [
+				"$tsc"
+			]
+		},
+		{
+			"label": "Build Watch",
+			"type": "shell",
+			"command": "npm",
+			"args": ["run", "build:watch"],
+			"group": {
+				"kind": "build",
+				"isDefault": true
+			},
+			"isBackground": true,
+			"problemMatcher": [
+				"$tsc-watch",
+				{
+					"owner": "vite",
+					"pattern": {
+						"regexp": "^(.*):(\\d+):(\\d+):\\s+(warning|error):\\s+(.*)$",
+						"file": 1,
+						"line": 2,
+						"column": 3,
+						"severity": 4,
+						"message": 5
+					},
+					"background": {
+						"activeOnStart": true,
+						"beginsPattern": "^.*building for production.*$",
+						"endsPattern": "^.*built in.*$"
+					}
+				}
+			],
+			"options": {
+				"cwd": "${workspaceFolder}"
+			}
+		},
+		{
+			"label": "Build Client Watch",
+			"type": "shell",
+			"command": "npm",
+			"args": ["run", "build:client:watch"],
+			"group": "build",
+			"isBackground": true,
+			"problemMatcher": [
+				{
+					"owner": "vite",
+					"pattern": {
+						"regexp": "^(.*):(\\d+):(\\d+):\\s+(warning|error):\\s+(.*)$",
+						"file": 1,
+						"line": 2,
+						"column": 3,
+						"severity": 4,
+						"message": 5
+					},
+					"background": {
+						"activeOnStart": true,
+						"beginsPattern": "^.*building for production.*$",
+						"endsPattern": "^.*built in.*$"
+					}
+				}
+			],
+			"options": {
+				"cwd": "${workspaceFolder}"
+			}
+		},
+		{
+			"label": "Build Server Watch",
+			"type": "shell",
+			"command": "npm",
+			"args": ["run", "build:server:watch"],
+			"group": "build",
+			"isBackground": true,
+			"problemMatcher": [
+				{
+					"owner": "esbuild",
+					"pattern": {
+						"regexp": "^(.*):(\\d+):(\\d+):\\s+(warning|error):\\s+(.*)$",
+						"file": 1,
+						"line": 2,
+						"column": 3,
+						"severity": 4,
+						"message": 5
+					},
+					"background": {
+						"activeOnStart": true,
+						"beginsPattern": "^.*watching.*$",
+						"endsPattern": "^.*built.*$"
+					}
+				}
+			],
+			"options": {
+				"cwd": "${workspaceFolder}"
+			}
+		},
+		{
+			"label": "TypeScript Watch",
+			"type": "shell",
+			"command": "npm",
+			"args": ["run", "check:watch"],
+			"group": "build",
+			"isBackground": true,
+			"problemMatcher": ["$tsc-watch"],
+			"options": {
+				"cwd": "${workspaceFolder}"
+			}
+		}
+	]
+}

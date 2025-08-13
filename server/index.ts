@@ -1,6 +1,27 @@
 import express, { type Request, Response, NextFunction } from "express";
+import { createServer } from "http";
 import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
+
+// Function to find an available port
+async function findAvailablePort(startPort: number): Promise<number> {
+  return new Promise((resolve) => {
+    const testServer = createServer();
+
+    const tryPort = (port: number) => {
+      testServer.listen(port, '0.0.0.0', () => {
+        testServer.close(() => {
+          resolve(port);
+        });
+      }).on('error', () => {
+        // Port is in use, try next port
+        tryPort(port + 1);
+      });
+    };
+
+    tryPort(startPort);
+  });
+}
 
 const app = express();
 app.use(express.json());
@@ -57,15 +78,26 @@ app.use((req, res, next) => {
   }
 
   // ALWAYS serve the app on the port specified in the environment variable PORT
-  // Other ports are firewalled. Default to 5000 if not specified.
+  // Other ports are firewalled. Default to 3000 if not specified.
+  // If the port is in use, automatically find the next available port.
   // this serves both the API and the client.
   // It is the only port that is not firewalled.
-  const port = parseInt(process.env.PORT || '5000', 10);
+  const defaultPort = parseInt(process.env.PORT || '3000', 10);
+  const port = await findAvailablePort(defaultPort);
+
+  if (port !== defaultPort) {
+    log(`Port ${defaultPort} is busy, using port ${port} instead`);
+  }
+
   server.listen({
     port,
-    host: "0.0.0.0",
-    reusePort: true,
+    host: "0.0.0.0"
   }, () => {
     log(`serving on port ${port}`);
+    if (port !== defaultPort) {
+      log(`💡 Your app is now available at:`);
+      log(`   Local:    http://localhost:${port}`);
+      log(`   Network:  http://127.0.0.1:${port}`);
+    }
   });
 })();
